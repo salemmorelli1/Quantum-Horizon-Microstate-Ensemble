@@ -114,6 +114,17 @@ proto.translate=function(x,y,...args){
         tap(1)
         self.assertIn("Pause", loc("#pulseButton").text_content())
 
+        # A held control must advance again after the initial step.
+        sample("pro.buttons[7].pressed=true")
+        first_step = float(loc("#kSlider").input_value())
+        page.wait_for_function(
+            "value => Number(document.querySelector('#kSlider').value) > value",
+            arg=first_step,
+            timeout=3500,
+        )
+        sample("pro.buttons[7].pressed=false")
+        self.assertGreater(float(loc("#kSlider").input_value()), first_step)
+
         tap(8)
         self.assertTrue(loc("#padPanel").is_visible())
         self.assertIn("Resume", loc("#pulseButton").text_content())

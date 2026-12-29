@@ -1786,7 +1786,7 @@
             const fieldKey = ["up", "down", "west", "east"].find(down);
             const trigger = Number(down("after")) - Number(down("before"));
             const action = fieldKey || trigger;
-            if (repeat(action, fieldKey ? 120 : 80)) {
+            if (repeat(action, now, fieldKey ? 120 : 80)) {
               if (fieldKey === "up" || fieldKey === "down") cycleField(fieldKey === "up" ? -1 : 1);
               else if (fieldKey) adjustField(fieldKey === "west" ? -1 : 1);
               else cfg.trigger(trigger, adjustField);
