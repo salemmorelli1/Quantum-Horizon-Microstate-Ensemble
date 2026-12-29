@@ -13,6 +13,35 @@ proposals for high-dimensional puncture configurations while retaining a clear
 statistical boundary between a smooth proxy ensemble and exact discrete quantum
 state counting.
 
+## Nintendo Switch Pro
+
+[Open the interactive lab](https://salemmorelli1.github.io/Quantum-Horizon-Microstate-Ensemble/) in a browser. Connect a controller over Bluetooth or a USB data cable, focus the tab, then press and release a button. Press **+** to bring the lab into view. Use **−** or the controller icon to open settings.
+
+| Switch Pro | Browser lab |
+| --- | --- |
+| D-pad up / down | Select a parameter |
+| D-pad left / right | Adjust the selected parameter by one step |
+| Press left stick | Scroll to the selected parameter |
+| A / B | Open the horizon lab or toggle its pulse / reset position or return to the lab |
+| X / Y | Open Comb potential / open Horizon lab |
+| Left stick | Move the horizon. In Comb potential, move horizontally for spin or vertically for strength. |
+| Right stick | Adjust the selected value horizontally or scroll the page vertically |
+| L / R | Previous or next research section |
+| ZL / ZR | Decrease or increase the selected parameter by five slider steps |
+| Press right stick | Return to Overview |
+
+The strip shows the selected parameter in the lab or comb view. The pulse respects reduced-motion preferences. The controller never starts a research sampler.
+
+If A and B are reversed, change **Button layout**. For raw input, verify the live indicators and remap individual bindings. Rest both sticks before selecting **Center sticks**. Increase **Dead zone** if drift remains. Preferences are local to this browser and lab. Opening settings, disconnecting or hiding the tab pauses controller playback.
+
+To run the optional [controller checks](tests/test_controller.py) in Git Bash, install Playwright in a development environment. The test uses simulated Gamepad API inputs.
+
+~~~bash
+python -m pip install playwright
+python -m playwright install chromium
+LAB_BROWSER_TESTS=1 python tests/test_controller.py -v
+~~~
+
 ## Research question
 
 For spins

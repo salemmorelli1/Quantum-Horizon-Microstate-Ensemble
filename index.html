@@ -284,6 +284,491 @@
       *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
     }
   </style>
+  <style>
+    /* Controller shortcuts and calibration */
+    #padOpen {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      white-space: nowrap;
+      font:
+        650 13px/1.2 system-ui,
+        sans-serif;
+      min-height: 36px;
+      border: 1px solid #aac4da45;
+      border-radius: 10px;
+      color: inherit;
+      padding: 6px 13px;
+      background: #9fc9f308;
+      cursor: pointer;
+    }
+    #padOpen.padOnline,
+    #padOpen:hover {
+      border-color: var(--cyan);
+      color: var(--cyan);
+      background: #68e1ff10;
+    }
+    #padOpen.padOnline::after {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+    #padOpen svg {
+      width: 20px;
+      height: 20px;
+      fill: none;
+      stroke: currentColor;
+    }
+    .header-inner #padOpen {
+      margin-left: auto;
+      border-radius: 30px;
+    }
+    #padKeys {
+      position: sticky;
+      top: var(--padOffset, 0px);
+      z-index: 9;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px 24px;
+      font:
+        550 12px/1.5 system-ui,
+        sans-serif;
+      color: #cfdae7;
+      padding: 9px 14px;
+      border-block: 1px solid #75dfff32;
+      background: rgba(10, 18, 30, 0.96);
+      box-shadow: 0 7px 24px #0002;
+      backdrop-filter: blur(18px);
+    }
+    #padKeys span {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+    #padKeys kbd {
+      font:
+        750 11px/1.6 system-ui,
+        sans-serif;
+      color: var(--cyan);
+      padding: 1px 6px;
+      min-width: 21px;
+      text-align: center;
+      background: #76d4ff12;
+      border: 1px solid #75dfff47;
+      border-bottom-width: 2px;
+      border-radius: 5px;
+    }
+    #padKeys .padField {
+      padding-left: 20px;
+      border-left: 1px solid #6e9cbd55;
+      min-width: 218px;
+    }
+    #padValue {
+      color: #ffcf82;
+      font:
+        700 13px/1.5 ui-monospace,
+        monospace;
+      font-variant-numeric: tabular-nums;
+    }
+    #padKeys .padField[hidden] {
+      display: none;
+    }
+    html.padActive {
+      scroll-padding-top: calc(var(--padOffset, 0px) + 64px);
+    }
+    .padSelected {
+      outline: 2px solid var(--cyan);
+      outline-offset: 4px;
+      border-radius: 8px;
+      scroll-margin-block: 15px;
+    }
+    #padPanel input[type="range"] {
+      min-height: 30px;
+    }
+    #padPanel .padHead button {
+      flex-shrink: 0;
+    }
+    #padPanel kbd {
+      text-transform: none;
+    }
+    @media (max-width: 1070px) {
+      #padLabel {
+        display: none;
+      }
+      #padOpen {
+        padding-inline: 10px;
+      }
+      #padKeys {
+        gap: 10px 15px;
+      }
+    }
+    @media (max-width: 900px) {
+      #padKeys span.padLong {
+        display: none;
+      }
+      .topbar .brand span:last-child {
+        font-size: 14px;
+      }
+    }
+    @media (max-width: 760px) {
+      #padKeys .padField {
+        min-width: auto;
+        padding-left: 10px;
+      }
+      #padKeys span.padWide {
+        display: none;
+      }
+    }
+    @media (max-width: 580px) {
+      #padKeys {
+        gap: 7px 10px;
+        font-size: 11px;
+        padding: 8px;
+      }
+      #padKeys kbd {
+        padding: 1px 4px;
+      }
+      #padKeys span.padOptional {
+        display: none;
+      }
+      #padKeys .padField {
+        font-size: 11px;
+        padding-left: 6px;
+        gap: 4px;
+      }
+      .site-header .header-inner {
+        gap: 8px;
+      }
+      #padOpen {
+        padding-inline: 7px;
+      }
+    }
+    @media (max-width: 420px) {
+      #padKeys .padField kbd {
+        display: none;
+      }
+      #padKeys {
+        flex-wrap: wrap;
+      }
+      .header-inner .brand {
+        font-size: 14px;
+        gap: 6px;
+      }
+    }
+    .padfocus {
+      outline: 3px solid var(--cyan) !important;
+      outline-offset: 2px;
+      scroll-margin: 14px;
+      z-index: 14;
+      position: relative;
+    }
+    #padPanel {
+      --mint: var(--cyan);
+      --sub: #b3c9d9;
+      --rule: #375262;
+      --key: #ffd494;
+      color-scheme: dark;
+      width: min(610px, 94vw);
+      max-height: min(90dvh, 830px);
+      padding: 0;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      scrollbar-width: thin;
+      color: #eff8ff;
+      background: linear-gradient(145deg, #182536, #0d1420 55%, #0a101b);
+      border: 1px solid #467284;
+      border-radius: 13px;
+      box-shadow: 0 26px 95px #000b;
+    }
+    #padPanel::backdrop {
+      background: #020e13c9;
+      backdrop-filter: blur(6px);
+    }
+    .padHead,
+    .padMonitor,
+    .padTools,
+    #padCapture {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .padHead {
+      position: sticky;
+      top: 0;
+      z-index: 17;
+      padding: 17px 23px;
+      background: #131e2c;
+      border-bottom: 1px solid var(--rule);
+    }
+    .padEyebrow {
+      font:
+        650 10px/1.4 "Segoe UI",
+        sans-serif;
+      letter-spacing: 0.17em;
+      text-transform: uppercase;
+      color: var(--key);
+    }
+    #padTitle {
+      font:
+        650 26px/1.15 system-ui,
+        sans-serif;
+      letter-spacing: 0;
+      margin: 3px 0 0;
+    }
+    .padBody {
+      padding: 19px 23px 23px;
+    }
+    .padMonitor {
+      background: #09121d;
+      border: 1px solid #83c5b134;
+      border-radius: 9px;
+      padding: 15px 19px;
+      text-align: center;
+    }
+    #padPanel strong {
+      font-size: 15px;
+      color: var(--mint);
+    }
+    #padReading {
+      font-variant-numeric: tabular-nums;
+      font-size: 13px;
+      color: var(--sub);
+      margin-top: 3px;
+    }
+    .padStick {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      position: relative;
+      flex: none;
+      border: 1px solid #829ca0;
+      background: radial-gradient(circle, #162d32 0 25%, #365456 26% 28%, #09181f 31%);
+      box-shadow: inset 0 0 0 3px #182739;
+    }
+    .padStick i {
+      position: absolute;
+      top: calc(50% - 6px);
+      left: calc(50% - 6px);
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--mint);
+      box-shadow: 0 0 10px #79dfc988;
+    }
+    #padPanel p {
+      color: var(--sub);
+      font:
+        14px/1.45 "Segoe UI",
+        Arial,
+        sans-serif;
+      margin: 12px 0;
+    }
+    #padPanel p:last-child {
+      margin-bottom: 0;
+    }
+    #padPanel h3 {
+      font:
+        650 18px/1.15 system-ui,
+        sans-serif;
+      margin: 22px 0 0;
+      color: var(--key);
+    }
+    .padOptions,
+    #padMap {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 9px;
+    }
+    .padOptions {
+      gap: 16px;
+      margin-block: 17px 12px;
+    }
+    .padOptions label {
+      font-size: 13px;
+      font-weight: 600;
+      text-transform: none;
+      letter-spacing: 0;
+    }
+    .padOptions output {
+      float: right;
+      color: var(--mint);
+    }
+    #padPanel button,
+    #padPanel select {
+      background: #182739;
+      border: 1px solid #374e64;
+      border-radius: 6px;
+      color: #eff8ff;
+      cursor: pointer;
+      min-height: 39px;
+      padding: 8px 12px;
+      font:
+        600 14px/1.25 "Segoe UI",
+        Arial,
+        sans-serif;
+      scroll-margin-block: 101px 18px;
+    }
+    #padPanel input,
+    #padPanel select {
+      margin-top: 6px;
+      display: block;
+      width: 100%;
+      min-width: 0;
+      accent-color: var(--mint);
+      height: 39px;
+      scroll-margin-block: 100px 12px;
+    }
+    #padPanel input {
+      padding: 0;
+      margin-inline: 0;
+    }
+    #padPanel .padTools button {
+      flex: 1;
+    }
+    #padPanel button:disabled,
+    #padPanel select:disabled {
+      opacity: 0.6;
+      cursor: default;
+    }
+    #padPanel #padDone {
+      color: var(--key);
+      border-color: #508daa;
+    }
+    #padMap button {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      justify-items: start;
+      align-items: center;
+      text-align: left;
+      padding: 8px;
+      gap: 7px;
+      min-height: 46px;
+      font-size: 13px;
+    }
+    #padMap kbd {
+      display: inline-grid;
+      place-items: center;
+      background: #09181f;
+      min-width: 28px;
+      min-height: 27px;
+      border-radius: 14px;
+      color: var(--key);
+      font:
+        600 12px/1.15 "Segoe UI",
+        sans-serif;
+      padding: 3px 5px;
+      white-space: nowrap;
+      border: 1px solid #7ba4b969;
+    }
+    #padMap small {
+      font: 12px/1.2 monospace;
+      color: var(--sub);
+      letter-spacing: 0;
+      text-transform: none;
+    }
+    #padPanel button:enabled:hover,
+    #padPanel .padHeld {
+      color: var(--mint);
+      border-color: var(--mint);
+      background: #203f43;
+    }
+    #padCapture {
+      position: sticky;
+      bottom: 0;
+      z-index: 20;
+      background: #142e32;
+      color: var(--mint);
+      padding: 18px;
+      border-top: 1px solid var(--mint);
+    }
+    @media (max-width: 640px) {
+      .padHead,
+      .padBody {
+        padding: 15px;
+      }
+      .padMonitor {
+        padding: 11px 9px;
+        gap: 6px;
+      }
+      .padStick {
+        width: 40px;
+        height: 40px;
+      }
+      #padTitle {
+        font-size: 25px;
+      }
+      #padName {
+        font-size: 14px;
+      }
+      #padReading {
+        font-size: 12px;
+      }
+    }
+    @media (max-width: 485px) {
+      #padMap,
+      .padOptions {
+        grid-template-columns: 1fr;
+      }
+      .padOptions {
+        gap: 11px;
+      }
+      .padTools {
+        gap: 7px;
+      }
+      #padPanel .padTools button {
+        font-size: 13px;
+        padding: 7px;
+      }
+    }
+
+    #padPanel [hidden],
+    #padKeys[hidden] {
+      display: none !important;
+    }
+    #padPanel {
+      margin: auto;
+      line-height: 1.4;
+    }
+    #padPanel #padTitle,
+    #padPanel label {
+      color: #eff8ff;
+    }
+    #padPanel select {
+      appearance: auto;
+    }
+    #padPanel .padOptions label {
+      display: block;
+      min-width: 0;
+    }
+    #padPanel input[type="range"] {
+      appearance: auto;
+      background: transparent;
+    }
+    #padPanel button {
+      height: auto;
+      white-space: normal;
+    }
+    #padPanel .padHead #padDone {
+      width: auto;
+    }
+    #padPanel .padHead #padDone:focus {
+      outline-offset: 3px;
+    }
+    .lab-grid label.control,
+    .comb-grid label.control {
+      display: block;
+    }
+    .lab-grid > *,
+    .comb-grid > * {
+      min-width: 0;
+    }
+  </style>
 </head>
 <body>
   <header class="site-header">
@@ -292,6 +777,7 @@
         <span class="brand-mark" aria-hidden="true"></span>
         <span>Quantum Horizon</span>
       </a>
+      <button type="button" id="padOpen" aria-label="Controller settings" aria-haspopup="dialog">Controller</button>
       <a class="header-link" href="https://github.com/salemmorelli1/Quantum-Horizon-Microstate-Ensemble" target="_blank" rel="noreferrer">
         <span>View repository</span><b aria-hidden="true">↗</b>
       </a>
@@ -682,6 +1168,750 @@
     window.addEventListener("resize", () => { resizeHorizon(); drawComb(); });
     resizeHorizon();
     drawComb();
+
+    // Controller navigation for this standalone research illustration.
+    (() => {
+      function connectLabController(cfg) {
+        const $ = (id) => document.getElementById(id);
+        const opener = $("padOpen");
+        const icon =
+          '<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M8 6h8c3 0 4 1 5 5l1 6c.3 3-2.5 3.8-4 2l-3-3H9l-3 3c-1.5 1.8-4.3 1-4-2l1-6c1-4 2-5 5-5Z"/><path d="M6 11h4M8 9v4m7-1h.1m2-2h.1"/></svg>';
+        if (opener) opener.innerHTML = icon + '<span id="padLabel">Controller</span>';
+        const panel = document.createElement("dialog");
+        panel.id = "padPanel";
+        panel.setAttribute("aria-labelledby", "padTitle");
+        panel.innerHTML = `
+      <div class="padHead"><div><div class="padEyebrow">${cfg.title}</div><h2 id="padTitle">Controller</h2></div>
+      <button id="padDone" type="button" aria-label="Close controller settings">Done</button></div>
+      <div class="padBody">
+        <div class="padMonitor">
+          <div class="padStick" aria-hidden="true"><i id="padLeft"></i></div>
+          <div><strong id="padName" role="status"></strong><div id="padReading">Press any button</div></div>
+          <div class="padStick" aria-hidden="true"><i id="padRight"></i></div>
+        </div>
+        <p id="padTip"></p>
+        <div class="padOptions">
+          <label>Button layout<select id="padLayout"><option value="auto">Automatic</option><option value="switch">Nintendo Switch Pro</option><option value="standard">Standard</option></select></label>
+          <label>Dead zone <output id="padPercent"></output><input id="padDead" type="range" min="5" max="45" step="1" value="15"></label>
+        </div>
+        <div class="padTools"><button id="padCenter">Center sticks</button><button id="padReset">Restore defaults</button></div>
+        <h3>Using the lab</h3><p>${cfg.guide}</p><h3>Controls and bindings</h3>
+        <p>Choose a binding to reassign it. Use the D-pad or left stick to navigate here, ZL / ZR to move one item, and B to close.</p>
+        <div id="padMap"></div>
+        <p>Controller preferences stay in this browser.</p>
+      </div>
+      <div id="padCapture" hidden><span id="padPrompt" role="status"></span><button id="padCancel">Cancel</button></div>`;
+        document.body.append(panel);
+        const legend = document.createElement("div");
+        legend.id = "padKeys";
+        legend.setAttribute("aria-label", "Controller shortcuts");
+
+        const header = document.querySelector("header");
+        header.after(legend);
+        function headerOffset() {
+          const offset = getComputedStyle(header).position === "sticky" ? header.offsetHeight : 0;
+          document.documentElement.style.setProperty("--padOffset", offset + "px");
+        }
+        headerOffset();
+        window.addEventListener("resize", headerOffset);
+
+        const axes = { ...cfg.axes, scroll: "Right ↓ scroll page" };
+        const defaultButtons = () => (isNintendo ? { ...base, ok: 1, back: 0 } : base);
+        const actions = {
+          up: "Previous parameter",
+          down: "Next parameter",
+          west: "Decrease value",
+          east: "Increase value",
+          l3: "Show parameter",
+          ...cfg.actions,
+          settings: "Controller settings",
+          help: "Focus laboratory",
+        };
+        const base = {
+          ok: 0,
+          back: 1,
+          top: 3,
+          left: 2,
+          prev: 4,
+          next: 5,
+          before: 6,
+          after: 7,
+          settings: 8,
+          help: 9,
+          l3: 10,
+          r3: 11,
+          up: 12,
+          down: 13,
+          west: 14,
+          east: 15,
+        };
+        const keys = Object.keys(base);
+        const axisKeys = Object.keys(axes);
+        const defaultAxes = { horizontal: 1, vertical: 2, turn: 3, scroll: 4 }; // Signed, one-based indices
+        const cap = (x, l, h) => Math.max(l, Math.min(x, h));
+        const pressed = (b) => Boolean(b?.pressed || b?.value > 0.55);
+        const options = ["auto", "switch", "standard"];
+        let device = null,
+          profile = "",
+          isNintendo = false,
+          config,
+          bindings,
+          names;
+        let prev = [],
+          hold = "",
+          repeatAt = 0,
+          locked = true,
+          visibleFocus = null;
+        let capturing = null,
+          connected = false,
+          frameTime = 0;
+        const raw = (pad, i) => (Number.isFinite(pad.axes[i]) ? cap(pad.axes[i], -1, 1) : 0);
+        const standard = () => device?.mapping === "standard";
+        const recognized = (pad = device) =>
+          /nintendo|switch|pro controller|057e/i.test(pad?.id || "");
+        const fresh = () => ({
+          layout: "auto",
+          dead: 15,
+          buttons: {},
+          axes: { ...defaultAxes },
+          rest: [],
+        });
+        const storeKey = () => cfg.key + ".controls.v1." + profile;
+        const nintendo = () =>
+          config.layout === "switch" || (config.layout === "auto" && recognized());
+        function layout() {
+          isNintendo = !device || nintendo();
+          names = {
+            ok: isNintendo ? "A" : "A / ×",
+            back: isNintendo ? "B" : "B / ○",
+            top: isNintendo ? "X" : "Y / △",
+            left: isNintendo ? "Y" : "X / □",
+            prev: isNintendo ? "L" : "LB",
+            next: isNintendo ? "R" : "RB",
+            before: isNintendo ? "ZL" : "LT",
+            after: isNintendo ? "ZR" : "RT",
+            settings: "−",
+            help: "+",
+            l3: "L3",
+            r3: "R3",
+            up: "↑",
+            down: "↓",
+            west: "←",
+            east: "→",
+          };
+          bindings = {
+            ...defaultButtons(),
+            ...config.buttons,
+          };
+        }
+        function load() {
+          profile = [
+            recognized() ? "switch" : "other",
+            standard() ? "std" : "raw",
+            device?.axes.length,
+            device?.buttons.length,
+          ].join(".");
+          config = fresh();
+          if (device)
+            try {
+              const s = JSON.parse(localStorage.getItem(storeKey()));
+              if (s && options.includes(s.layout)) {
+                config.layout = s.layout;
+                if (Number.isInteger(s.dead)) config.dead = cap(s.dead, 5, 45);
+                const buttons = keys.map((k) => s.buttons?.[k]);
+                if (
+                  buttons.every((n) => Number.isInteger(n) && n >= 0 && n < 128) &&
+                  new Set(buttons).size === keys.length
+                )
+                  config.buttons = Object.fromEntries(keys.map((k, i) => [k, buttons[i]]));
+                const mapped = axisKeys.map((k) => s.axes?.[k]);
+                if (
+                  mapped.every((n) => Number.isInteger(n) && n !== 0 && Math.abs(n) <= 64) &&
+                  new Set(mapped.map(Math.abs)).size === axisKeys.length
+                )
+                  config.axes = Object.fromEntries(axisKeys.map((k, i) => [k, mapped[i]]));
+                if (Array.isArray(s.rest))
+                  config.rest = s.rest
+                    .slice(0, device.axes.length)
+                    .map((v) => (Number.isFinite(v) && Math.abs(v) < 0.4 ? v : 0));
+              }
+            } catch {}
+          layout();
+        }
+        function save() {
+          if (!device) return;
+          try {
+            localStorage.setItem(storeKey(), JSON.stringify({ ...config, buttons: bindings }));
+          } catch {
+            $("padTip").textContent = "Settings work in this tab. Browser storage is unavailable.";
+          }
+        }
+        function value(index) {
+          const i = Math.abs(index) - 1;
+          if (!device || device.axes[i] === undefined) return 0;
+          const v = cap((raw(device, i) - (config.rest[i] || 0)) * Math.sign(index), -1, 1);
+          const d = config.dead / 100;
+          return Math.sign(v) * Math.max(0, (Math.abs(v) - d) / (1 - d));
+        }
+        function render() {
+          const label = isNintendo ? "Switch Pro" : "Gamepad";
+          if (opener) {
+            opener.classList.toggle("padOnline", connected);
+            $("padLabel").textContent = connected ? label : "Controller";
+            opener.title = connected
+              ? label + " connected · Controller settings (−)"
+              : "Controller settings";
+          }
+          $("padName").textContent = connected ? label + " connected" : "No controller connected";
+          $("padReading").textContent = connected
+            ? "Move a stick or press a button"
+            : "Waiting for input";
+          $("padTip").textContent = connected
+            ? (standard()
+                ? "Check the live sticks and buttons."
+                : "Raw input detected. Check the bindings below.") +
+              " If A and B are reversed, change the button layout."
+            : "Connect a Switch Pro via Bluetooth or a USB data cable. Press a button with this tab active. If needed, open the HTTPS site in a desktop browser.";
+          $("padLayout").value = config.layout;
+          $("padDead").value = config.dead;
+          $("padPercent").textContent = config.dead + "%";
+          for (const id of ["padLayout", "padDead", "padCenter", "padReset"])
+            $(id).disabled = !device;
+          $("padMap").innerHTML = [...keys, ...axisKeys]
+            .map((k) => {
+              const a = k in axes,
+                n = a ? config.axes[k] : bindings[k];
+              return (
+                '<button type="button" data-bind="' +
+                k +
+                '" ' +
+                (!device ? "disabled" : "") +
+                "><kbd>" +
+                (a ? "↔" : names[k]) +
+                "</kbd><span>" +
+                (a ? axes[k] : actions[k]) +
+                "</span><small>" +
+                (a ? "Axis " + (Math.abs(n) - 1) + (n < 0 ? " −" : "") : "#" + n) +
+                "</small></button>"
+              );
+            })
+            .join("");
+
+          legend.hidden = !connected;
+          const keyName = (k) => (bindings[k] === defaultButtons()[k] ? names[k] : "#" + bindings[k]);
+
+          document.documentElement.classList.toggle("padActive", connected);
+          const shortcut = (key, label, cls = "") =>
+            '<span class="' +
+            cls +
+            '"><kbd>' +
+            key.split(" ").map(keyName).join(" / ") +
+            "</kbd>" +
+            label +
+            "</span>";
+          legend.innerHTML =
+            shortcut("help", "Lab") +
+            shortcut("ok", cfg.mainLabel, "padOptional") +
+            shortcut("prev next", cfg.pairLabel, "padWide") +
+            shortcut("before after", cfg.triggerLabel, "padLong") +
+            shortcut("settings", "Controls") +
+            '<span class="padField" hidden><kbd title="Select with up and down, change with left and right">↕ ↔</kbd><span id="padParameter"></span><strong id="padValue"></strong></span>';
+          syncField();
+          monitor([]);
+        }
+        function monitor(held) {
+          const point = (id, x, y) =>
+            ($(id).style.transform = "translate(" + x * 14 + "px," + y * 14 + "px)");
+          point("padLeft", value(config.axes.horizontal), value(config.axes.vertical));
+          point("padRight", value(config.axes.turn), value(config.axes.scroll));
+          if (!device) return;
+          const active = keys.filter((k) => held[bindings[k]]);
+          const index = held.findIndex(Boolean);
+          const reading =
+            active.map((k) => names[k] + " · " + actions[k]).join("  ") ||
+            (index >= 0 ? "Button #" + index : "Move a stick or press a button");
+          if ($("padReading").textContent !== reading) $("padReading").textContent = reading;
+          for (const b of $("padMap").children)
+            b.classList.toggle("padHeld", active.includes(b.dataset.bind));
+        }
+
+        const visible = (el) =>
+          !!el && !el.disabled && el.getClientRects().length > 0 && panel.contains(el);
+        function choices() {
+          return [
+            ...panel.querySelectorAll("button:enabled,select:enabled,input:enabled,summary"),
+          ].filter(visible);
+        }
+        function clear() {
+          visibleFocus?.classList.remove("padfocus");
+          visibleFocus = null;
+        }
+        function focus(el) {
+          clear();
+          if (!visible(el)) return;
+          el.classList.add("padfocus");
+          visibleFocus = el;
+          el.focus({ preventScroll: true });
+          el.scrollIntoView({
+            block: "nearest",
+            inline: "nearest",
+            behavior: "instant",
+          });
+        }
+
+        function current() {
+          return visible(document.activeElement) ? document.activeElement : $("padDone");
+        }
+        function lock() {
+          locked = true;
+          hold = "";
+          prev = [];
+        }
+        function open() {
+          if (panel.open) return;
+          cfg.pause();
+
+          panel.showModal();
+          render();
+          focus($("padDone"));
+          panel.scrollTop = 0;
+          lock();
+        }
+        function done() {
+          if (capturing) return cancel();
+          clear();
+          panel.close();
+          lock();
+        }
+        if (opener) opener.onclick = open;
+        $("padDone").onclick = done;
+        panel.oncancel = (e) => {
+          e.preventDefault();
+          done();
+        };
+        panel.addEventListener("click", (e) => {
+          if (e.target !== panel) return;
+          const r = panel.getBoundingClientRect();
+          if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)
+            done();
+        });
+        $("padLayout").onchange = () => {
+          config.layout = $("padLayout").value;
+          config.buttons = {};
+          layout();
+          render();
+          save();
+          locked = true;
+        };
+        $("padDead").oninput = () => {
+          config.dead = Number($("padDead").value);
+          $("padPercent").textContent = config.dead + "%";
+          save();
+        };
+        $("padCenter").onclick = () => {
+          if (!device) return;
+          config.rest = Array.from(device.axes, (n) => (Math.abs(n) < 0.4 ? n : 0));
+          $("padTip").textContent = "Stick centers saved. Release both sticks and check the dots.";
+          save();
+        };
+        $("padReset").onclick = () => {
+          config = fresh();
+          layout();
+          render();
+          save();
+          locked = true;
+          $("padTip").textContent = "Default bindings and stick settings restored.";
+        };
+        function cancel() {
+          if (!capturing) return;
+          const key = capturing.key;
+          capturing = null;
+          $("padCapture").hidden = true;
+          panel.querySelector(".padBody").inert = false;
+          locked = true;
+          focus(panel.querySelector('[data-bind="' + key + '"]'));
+        }
+        $("padCancel").onclick = cancel;
+        $("padMap").onclick = (e) => {
+          const key = e.target.closest("[data-bind]")?.dataset.bind;
+          if (!device || !key || capturing) return;
+          capturing = {
+            key,
+            baseline: Array.from(device.axes),
+            end: performance.now() + 12000,
+            ready: !device.buttons.some(pressed),
+          };
+          $("padPrompt").textContent =
+            key in axes
+              ? "Release buttons, then move " + axes[key] + "."
+              : "Press the button for " + actions[key] + ".";
+          $("padCapture").hidden = false;
+          panel.querySelector(".padBody").inert = true;
+          focus($("padCancel"));
+        };
+        function capture(held, t) {
+          const { key, baseline, end, ready } = capturing;
+          if (t > end) {
+            cancel();
+            return;
+          }
+          if (!ready) {
+            capturing.ready = !held.some(Boolean);
+            return;
+          }
+          const axis = key in axes;
+          const index = axis
+            ? device.axes.findIndex((v, i) => Math.abs(v - baseline[i]) > 0.65)
+            : held.findIndex(Boolean);
+          if (index < 0) return;
+          const map = axis ? config.axes : bindings;
+          const next = axis ? (index + 1) * Math.sign(device.axes[index] - baseline[index]) : index;
+          const other = Object.keys(map).find((k) => Math.abs(map[k]) === Math.abs(next));
+          if (other && other !== key) map[other] = map[key];
+          map[key] = next;
+          config.buttons = { ...bindings };
+          render();
+          save();
+          cancel();
+          $("padTip").textContent =
+            (axes[key] || actions[key]) +
+            " reassigned." +
+            (other && other !== key ? " Swapped with " + (axes[other] || actions[other]) + "." : "");
+        }
+        // Never use held buttons as clicks. Only navigation and scrolling repeat.
+        function adjust(el, d) {
+          if (el.matches("select")) {
+            const list = Array.from(el.options).filter((o) => !o.disabled);
+            if (!list.length) return;
+            el.value =
+              list[(list.indexOf(el.selectedOptions[0]) + d + list.length) % list.length].value;
+            el.dispatchEvent(new Event("change", { bubbles: true }));
+            focus(el.isConnected ? el : current());
+          } else {
+            el.value = cap(
+              (Number(el.value) || 0) + d,
+              Number(el.min || 0),
+              Number(el.max || 999999999),
+            );
+            el.dispatchEvent(new Event("input", { bubbles: true }));
+          }
+        }
+        function step(k) {
+          const from = current(),
+            items = choices();
+          if (!from || !items.length) return;
+          const dir = ["up", "west", "before"].includes(k) ? -1 : 1;
+          const linear = () =>
+            focus(items[(items.indexOf(from) + dir + items.length) % items.length]);
+          if (k === "before" || k === "after") return linear();
+          const horizontal = k === "west" || k === "east";
+          if (horizontal && from.matches("select,input")) return adjust(from, dir);
+          // Prefer neighbors in the same row or column, with a linear escape route.
+          const midpoint = (el) => {
+            const r = el.getBoundingClientRect(),
+              x = r.left + r.width / 2,
+              y = r.top + r.height / 2;
+            return horizontal ? [x, y] : [y, x];
+          };
+          const [x, y] = midpoint(from);
+          let best = null,
+            score = Infinity;
+          for (const el of items) {
+            const [a, b] = midpoint(el);
+            const along = (a - x) * dir;
+            const cost = along + Math.abs(b - y) * 2.6;
+            if (along > 3 && cost < score) {
+              best = el;
+              score = cost;
+            }
+          }
+          if (best) focus(best);
+          else linear();
+        }
+        const direction = (h, x, y) => {
+          if (h[bindings.up]) return "up";
+          if (h[bindings.down]) return "down";
+          if (h[bindings.west]) return "west";
+          if (h[bindings.east]) return "east";
+          if (h[bindings.before]) return "before";
+          if (h[bindings.after]) return "after";
+          if (Math.max(Math.abs(x), Math.abs(y)) < 0.42) return "";
+          if (Math.abs(x) > Math.abs(y)) return x > 0 ? "east" : "west";
+          return y > 0 ? "down" : "up";
+        };
+
+        // The first direction fires immediately. Repeat only timeline and list navigation.
+        function repeat(key, now, period = 140) {
+          if (!key) {
+            hold = "";
+            return false;
+          }
+          if (hold === key && now < repeatAt) return false;
+          repeatAt = now + (hold === key ? period : 350);
+          hold = key;
+          return true;
+        }
+        function choosePad() {
+          try {
+            const pads = Array.from(navigator.getGamepads?.() || []).filter(
+              (p) => p?.connected && p.buttons?.length && p.axes,
+            );
+            return (
+              pads.find(recognized) || pads.find((p) => p.mapping === "standard") || pads[0] || null
+            );
+          } catch {
+            return null;
+          }
+        }
+
+        // Reuse the native model controls so units, steps and validation stay identical.
+        const selectedByGroup = new Map();
+        let selected = null;
+        function fields() {
+          return cfg.fields().map((id) => $(id));
+        }
+        function syncField() {
+          const list = fields(),
+            group = list[0]?.id;
+          const next = connected && list.length ? selectedByGroup.get(group) || list[0] : null;
+          if (selected !== next) {
+            selected?.closest(".control").classList.remove("padSelected");
+            selected = next;
+            selected?.closest(".control").classList.add("padSelected");
+          }
+          legend.querySelector(".padField").hidden = !selected;
+          if (!selected) return;
+          const control = selected.closest(".control");
+          $("padParameter").textContent = cfg.labels[selected.id];
+          $("padValue").textContent = control.querySelector("output")?.textContent || selected.value;
+        }
+        function showField() {
+          if (!selected) cfg.show();
+          syncField();
+          selected?.closest(".control").scrollIntoView({ block: "center", behavior: "instant" });
+        }
+        function cycleField(sign) {
+          if (!selected) cfg.show();
+          const list = fields();
+          if (!list.length) return;
+          selectedByGroup.set(
+            list[0].id,
+            list[(list.indexOf(selected) + sign + list.length) % list.length],
+          );
+          showField();
+        }
+        function adjustField(delta, el = selected) {
+          if (!el || !delta) return;
+          const previous = el.value;
+          if (el.matches("select"))
+            el.selectedIndex = cap(el.selectedIndex + delta, 0, el.options.length - 1);
+          else if (delta > 0) el.stepUp(delta);
+          else el.stepDown(-delta);
+          if (el.value !== previous)
+            el.dispatchEvent(new Event(el.matches("select") ? "change" : "input", { bubbles: true }));
+        }
+        function trackField(e) {
+          if (!connected || panel.open) return;
+          const list = fields();
+          if (!list.includes(e.target)) return;
+          selectedByGroup.set(list[0].id, e.target);
+          syncField();
+        }
+        for (const event of ["input", "change", "focusin"])
+          document.addEventListener(event, trackField);
+        if (cfg.tabs) {
+          for (const tab of cfg.tabs)
+            new MutationObserver(syncField).observe(tab, {
+              attributes: true,
+              attributeFilter: ["aria-selected"],
+            });
+        }
+        let signature = "";
+        function poll(now) {
+          requestAnimationFrame(poll);
+          const dt = cap((now - frameTime) / 1000, 0, 0.05);
+          frameTime = now;
+          if (document.hidden) return;
+          const pad = choosePad();
+          const id = pad
+            ? [pad.index, pad.id, pad.mapping, pad.axes.length, pad.buttons.length].join("/")
+            : "";
+          device = pad;
+          if (id !== signature) {
+            if (connected) cfg.pause();
+            cancel();
+            lock();
+            signature = id;
+            connected = !!pad;
+            load();
+            render();
+          }
+          if (!pad) return;
+          const held = Array.from(pad.buttons, pressed);
+          if (panel.open) monitor(held);
+          if (capturing) {
+            capture(held, now);
+            return;
+          }
+          const { horizontal, vertical, turn, scroll } = config.axes;
+          const x = value(horizontal),
+            y = value(vertical),
+            rx = value(turn),
+            ry = value(scroll);
+          if (locked) {
+            // Wake, resume and close inputs must return to rest before they can act.
+            if (!held.some(Boolean) && Math.max(...[x, y, rx, ry].map(Math.abs)) < 0.3) {
+              locked = false;
+              hold = "";
+            }
+            prev = held;
+            return;
+          }
+          const down = (k) => !!held[bindings[k]],
+            tap = (k) => down(k) && !prev[bindings[k]];
+          if (panel.open) {
+            const dir = direction(held, x, y);
+            if (tap("back") || tap("settings") || tap("help")) done();
+            else if (tap("ok")) {
+              const el = current();
+              if (el.matches("select")) adjust(el, 1);
+              else el.click();
+            } else if (repeat(dir, now)) step(dir);
+            if (ry && panel.open) panel.scrollTop += ry * dt * 520;
+          } else if (tap("settings")) open();
+          else if (tap("help")) cfg.show();
+          else {
+            if (ry) window.scrollBy({ top: ry * dt * 720, behavior: "instant" });
+            if (tap("l3")) showField();
+            const fieldKey = ["up", "down", "west", "east"].find(down);
+            const trigger = Number(down("after")) - Number(down("before"));
+            const action = fieldKey || trigger;
+            if (repeat(action, now, fieldKey ? 120 : 80)) {
+              if (fieldKey === "up" || fieldKey === "down") cycleField(fieldKey === "up" ? -1 : 1);
+              else if (fieldKey) adjustField(fieldKey === "west" ? -1 : 1);
+              else cfg.trigger(trigger, adjustField);
+            }
+            cfg.frame({ tap, x, y, rx, dt, adjustField });
+          }
+          prev = held;
+        }
+        document.addEventListener("visibilitychange", () => {
+          lock();
+          if (document.hidden) {
+            cancel();
+            if (connected) cfg.pause();
+          }
+        });
+        load();
+        render();
+        requestAnimationFrame(poll);
+      }
+
+      const currentTab = () =>
+        tabs.find((b) => b.getAttribute("aria-selected") === "true").dataset.tab;
+      function visit(name) {
+        activateTab(name);
+        const active = document.getElementById("tab-" + name);
+        active.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "instant" });
+        document.querySelector(".tabbar").scrollIntoView({ block: "start", behavior: "instant" });
+      }
+      let fine = 0,
+        spin = 0,
+        strength = 0;
+      function accumulate(value, delta, apply) {
+        if (!delta) return 0;
+        const total = (Math.sign(value) === Math.sign(delta) ? value : 0) + delta,
+          steps = Math.trunc(total);
+        if (steps) apply(steps);
+        return total - steps;
+      }
+      connectLabController({
+        key: "quantum-horizon-ensemble",
+        title: "Quantum Horizon Microstate Ensemble",
+        tabs,
+        mainLabel: "Lab / pulse",
+        pairLabel: "Sections",
+        triggerLabel: "Coarse step",
+        guide:
+          "Press + to focus the lab. Select a parameter with D-pad up or down, then adjust it with left or right. Click the left stick to see the active control. In the lab, move the horizon with the left stick. In Comb potential, move horizontally to change proxy spin and vertically to adjust comb strength. Use L and R to visit all five sections.",
+        axes: {
+          horizontal: "Left → horizon / spin",
+          vertical: "Left ↓ horizon / comb",
+          turn: "Right → fine adjustment",
+        },
+        actions: {
+          ok: "Open lab / toggle pulse",
+          back: "Reset position / return",
+          top: "Comb potential",
+          left: "Horizon lab",
+          prev: "Previous section",
+          next: "Next section",
+          before: "Decrease five steps",
+          after: "Increase five steps",
+          r3: "Overview",
+        },
+        fields: () =>
+          currentTab() === "lab"
+            ? ["nSlider", "kSlider", "gSlider", "aSlider"]
+            : currentTab() === "comb"
+              ? ["xSlider", "combKSlider"]
+              : [],
+        labels: {
+          nSlider: "Punctures",
+          kSlider: "Comb strength",
+          gSlider: "Immirzi γ",
+          aSlider: "Area target",
+          xSlider: "Proxy spin",
+          combKSlider: "Comb strength",
+        },
+        show() {
+          visit("lab");
+        },
+        pause() {
+          if (lab.running) document.getElementById("pulseButton").click();
+        },
+        trigger(sign, adjustField) {
+          adjustField(sign * 5);
+        },
+        frame({ tap, x, y, rx, dt, adjustField }) {
+          const tab = currentTab();
+          if (tap("next") || tap("prev")) {
+            const next = tabs.findIndex((b) => b.dataset.tab === tab) + (tap("next") ? 1 : -1);
+            return visit(tabs[(next + tabs.length) % tabs.length].dataset.tab);
+          }
+          if (tap("r3")) return visit("overview");
+          if (tap("top")) return visit("comb");
+          if (tap("left")) return visit("lab");
+          if (tap("ok")) {
+            if (tab !== "lab") return visit("lab");
+            document.getElementById("pulseButton").click();
+          }
+          if (tap("back")) {
+            if (tab !== "lab") return visit("lab");
+            document.getElementById("resetButton").click();
+          }
+          fine = accumulate(fine, rx * dt * 22, adjustField);
+          if (tab === "lab" && !lab.dragging && (x || y)) {
+            const w = horizonCanvas.clientWidth,
+              h = horizonCanvas.clientHeight;
+            const move = (pos, axis, size) => {
+              const gap = Math.min(90, size / 2);
+              return Math.max(gap, Math.min(size - gap, pos + axis * dt * size * 0.62));
+            };
+            lab.cx = move(lab.cx, x, w);
+            lab.cy = move(lab.cy, y, h);
+          } else if (tab === "comb") {
+            if (Math.abs(x) > Math.abs(y)) {
+              spin = accumulate(spin, x * dt * 165, (d) => adjustField(d, xSlider));
+              strength = 0;
+            } else {
+              strength = accumulate(strength, -y * dt * 25, (d) => adjustField(d, combKSlider));
+              spin = 0;
+            }
+          }
+        },
+      });
+    })();
   </script>
 </body>
 </html>
